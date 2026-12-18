@@ -70,6 +70,12 @@ EXCEPCIONES = {
     "src/parse_uvvis_asc.py": "idem",
     "src/parse_vtxrd_brml.py": "idem",
     "src/verify_webhook_pipeline.py": "nombra ficheros reales del data lake",
+    # src/sync_parsers_to_n8n.py incrusta los parsers en el flujo, docstrings
+    # incluidos: hereda la excepcion de parse_microscopy_image.py. OJO: al ser
+    # excepcion de fichero entero, un correo real que vuelva en una exportacion
+    # nueva desde la interfaz de n8n NO se detectaria aqui; revisar a mano con
+    # grep '@gmail' antes de cada commit del flujo.
+    "n8n_workflows/ALCheMy_master_v2.json": "lleva incrustados los parsers de src/",
     "CLAUDE.md": "documenta el regex de los codigos de muestra",
     "src/README.md": "explica el fallo del contador del SEM, y los digitos SON la explicacion",
     # El correo de la 09 es el contacto del portfolio: esta puesto a proposito.

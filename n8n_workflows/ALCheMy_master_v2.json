@@ -315,15 +315,13 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3.6-flash",
+        "model": "deepseek/deepseek-chat",
         "options": {
-          "temperature": 0.1,
-          "topK": 10,
-          "topP": 0.9
+          "temperature": 0.1
         }
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1.1,
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
       "position": [
         5920,
         1808
@@ -331,9 +329,9 @@
       "id": "ea2a1f6a-39d6-45aa-b66f-a087ecdc420f",
       "name": "Google Gemini Chat Model",
       "credentials": {
-        "googlePalmApi": {
-          "id": "RPHHSBb04tJjn7BZ",
-          "name": "Google Gemini(PaLM) Api account"
+        "openRouterApi": {
+          "id": "rNYlyUyUBtBfI4Oh",
+          "name": "OpenRouter (DeepSeek)"
         }
       },
       "notes": "gemini-2.5-pro esta retirado ('no longer available to new users', HTTP 404) y los modelos pro actuales dan 429 con la cuota gratuita de esta cuenta. gemini-2.5-flash es el que funciona y el que ya usa el agente de vision. Si algun dia hay plan de pago, subir a un modelo pro mejoraria la extraccion de tablas densas de ICP/EA."
@@ -427,15 +425,13 @@
     },
     {
       "parameters": {
-        "modelName": "models/gemini-3.6-flash",
+        "model": "google/gemini-2.5-flash",
         "options": {
-          "temperature": 0.1,
-          "topK": 10,
-          "topP": 0.9
+          "temperature": 0.1
         }
       },
-      "type": "@n8n/n8n-nodes-langchain.lmChatGoogleGemini",
-      "typeVersion": 1.1,
+      "type": "@n8n/n8n-nodes-langchain.lmChatOpenRouter",
+      "typeVersion": 1,
       "position": [
         6352,
         944
@@ -443,16 +439,16 @@
       "id": "6fc8ec64-7d72-4243-854f-1cec24c635fb",
       "name": "Google Gemini Chat Model1",
       "credentials": {
-        "googlePalmApi": {
-          "id": "RPHHSBb04tJjn7BZ",
-          "name": "Google Gemini(PaLM) Api account"
+        "openRouterApi": {
+          "id": "rNYlyUyUBtBfI4Oh",
+          "name": "OpenRouter (DeepSeek)"
         }
       }
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "SELECT measurement_id \nFROM characterization_measurements_test \nWHERE file_hash = '{{ $binary.data_file?.hash || $json.file_hash }}';\n",
+        "query": "SELECT measurement_id \nFROM characterization_measurements \nWHERE file_hash = '{{ $binary.data_file?.hash || $json.file_hash }}';\n",
         "options": {}
       },
       "type": "n8n-nodes-base.postgres",
@@ -541,7 +537,7 @@
     {
       "parameters": {
         "schemaType": "manual",
-        "inputSchema": "{\n  \"sample_code\": \"SMP-0100\",\n  \"measurement_technique\": \"ICP_OES\",\n  \"analyst_name\": \"Dr. Jane Doe\",\n  \"instrument_model\": \"ICP-OES Optima 8300\",\n  \"laboratory_name\": \"Central Materials Characterization Lab\",\n  \"report_date\": \"2024-03-15\",\n  \"elemental_ratios\": [\n    { \"element\": \"Ni\", \"value_wt_percent\": 12.34 }\n  ],\n  \"chns_averages\": [\n    { \"element\": \"C\", \"average_percent\": 40.12, \"std_dev_percent\": 0.21 }\n  ],\n  \"triplicate_runs\": [\n    { \"run_number\": 1, \"element\": \"C\", \"value_percent\": 40.05 }\n  ],\n  \"extraction_confidence\": 92,\n  \"reasoning\": \"Values read from the summary table on page 1.\"\n}"
+        "inputSchema": "{\n  \"sample_code\": \"SMP-0001\",\n  \"measurement_technique\": \"ICP_OES\",\n  \"analyst_name\": \"Dr. Jane Doe\",\n  \"instrument_model\": \"ICP-OES Optima 8300\",\n  \"laboratory_name\": \"Central Materials Characterization Lab\",\n  \"report_date\": \"2024-03-15\",\n  \"elemental_ratios\": [\n    { \"element\": \"Ni\", \"value_wt_percent\": 12.34 }\n  ],\n  \"chns_averages\": [\n    { \"element\": \"C\", \"average_percent\": 40.12, \"std_dev_percent\": 0.21 }\n  ],\n  \"triplicate_runs\": [\n    { \"run_number\": 1, \"element\": \"C\", \"value_percent\": 40.05 }\n  ],\n  \"extraction_confidence\": 92,\n  \"reasoning\": \"Values read from the summary table on page 1.\"\n}"
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
@@ -595,7 +591,7 @@
       ],
       "id": "cd30ac33-8e80-4218-a216-06827c1f1dec",
       "name": "AI Agent - Image Analizer",
-      "disabled": true,
+      "disabled": false,
       "onError": "continueErrorOutput"
     },
     {
@@ -622,9 +618,9 @@
         },
         "table": {
           "__rl": true,
-          "value": "characterization_measurements_test",
+          "value": "characterization_measurements",
           "mode": "list",
-          "cachedResultName": "characterization_measurements_test"
+          "cachedResultName": "characterization_measurements"
         },
         "columns": {
           "mappingMode": "defineBelow",
@@ -1651,7 +1647,8 @@
       "position": [
         6192,
         -880
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1666,7 +1663,8 @@
       "position": [
         6192,
         -688
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1681,7 +1679,8 @@
       "position": [
         6192,
         -496
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1696,7 +1695,8 @@
       "position": [
         6192,
         -304
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1711,7 +1711,8 @@
       "position": [
         6192,
         -112
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1726,7 +1727,8 @@
       "position": [
         6192,
         80
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -1872,7 +1874,7 @@
               "id": "r12",
               "name": "data_json",
               "type": "object",
-              "value": "={{ { header_metadata: { operator_name: $json.output?.analyst_name || null, instrument_model: $json.output?.instrument_model || null, lab_name: $json.output?.laboratory_name || null, report_date: $json.output?.report_date || null, technique: $json.output?.measurement_technique || $('If - Valid PDF Extension?').item.json.technique, extraction_confidence: Number($json.output?.extraction_confidence ?? 0), extracted_by: 'gemini_ai_agent' }, raw_data: { elemental_ratios: $json.output?.elemental_ratios || [], chns_averages: $json.output?.chns_averages || [], triplicate_runs: $json.output?.triplicate_runs || [] } } }}"
+              "value": "={{ { header_metadata: { operator_name: $json.output?.analyst_name || null, instrument_model: $json.output?.instrument_model || null, lab_name: $json.output?.laboratory_name || null, report_date: $json.output?.report_date || null, technique: $json.output?.measurement_technique || $('If - Valid PDF Extension?').item.json.technique, extraction_confidence: Number($json.output?.extraction_confidence ?? 0), extracted_by: 'openrouter_ai_agent' }, raw_data: { elemental_ratios: $json.output?.elemental_ratios || [], chns_averages: $json.output?.chns_averages || [], triplicate_runs: $json.output?.triplicate_runs || [] } } }}"
             }
           ]
         },
@@ -2000,7 +2002,7 @@
       "parameters": {
         "mode": "runOnceForEachItem",
         "language": "pythonNative",
-        "pythonCode": "import os\nimport re\nimport pandas as pd\n\n# n8n's Python task runner sandbox permanently blocks the bare 'open' builtin\n# (it's in BUILTINS_DENY_DEFAULT regardless of any stdlib/external allow-list).\n# io.open is the exact same function, reachable because 'io' is on the allow-list -\n# shadow the name once here so every 'open(...)' call below works both locally and\n# inside the sandboxed runner.\nimport io\nopen = io.open\n\n\ndef _read_lines(txt_path):\n    # latin1 maps every byte 0-255 1:1, so it never raises - unlike a naive utf-8-first\n    # attempt, which can silently mis-decode a stray high byte (e.g. the JEOL sidecar's\n    # micro sign, 0xB5) into a spurious multi-byte codepoint instead of raising an error.\n    # These instrument text exports are Windows-locale, not UTF-8, so latin1 is correct.\n    #\n    # Read as BYTES and decode by hand, never text-mode open(): n8n's Python sandbox\n    # breaks `open(path, 'r')` with \"'NoneType' object is not callable\" (constructing\n    # the internal TextIOWrapper is blocked) while binary mode works fine. Verified\n    # empirically against the live runner.\n    with open(txt_path, 'rb') as f:\n        text = f.read().decode('latin1', errors='ignore')\n    return [l.rstrip('\\r') for l in text.split('\\n')]\n\n\ndef _parse_sidecar(txt_path):\n    \"\"\"Returns (metadata_dict, format_name) or ({}, None) if no sidecar exists.\"\"\"\n    if not os.path.exists(txt_path):\n        return {}, None\n\n    lines = _read_lines(txt_path)\n    if not lines:\n        return {}, None\n\n    first = lines[0].strip()\n\n    if first.startswith('[') and first.endswith(']'):\n        metadata = {}\n        for l in lines[1:]:\n            if '=' in l:\n                k, v = l.split('=', 1)\n                k = k.strip()\n                if k:\n                    metadata[k] = v.strip()\n        return metadata, 'hitachi_ini'\n\n    if first.startswith('$'):\n        metadata = {}\n        annotations = []\n        for l in lines:\n            l = l.strip()\n            if not l:\n                continue\n            m = re.match(r'^\\$+([A-Za-z0-9_%-]+)\\s*(.*)$', l)\n            if not m:\n                continue\n            key, value = m.group(1), m.group(2).strip()\n            if key.startswith('AN_TEXT'):\n                qm = re.search(r'\"([^\"]*)\"', value)\n                if qm and qm.group(1):\n                    annotations.append(qm.group(1))\n                continue\n            if key and key not in metadata:\n                metadata[key] = value\n        if annotations:\n            metadata['_cursor_annotations'] = annotations\n        return metadata, 'jeol_dollar'\n\n    metadata = {}\n    for l in lines:\n        if '=' in l:\n            k, v = l.split('=', 1)\n            k = k.strip()\n            if k:\n                metadata[k] = v.strip()\n    return metadata, ('generic_key_value' if metadata else None)\n\n\ndef _extract_magnification_from_filename(file_name):\n    \"\"\"TEM images have no sidecar at all - the real magnification is embedded in the\n    filename itself, e.g. '..._MAG_X3000_001.jpg' or '..._SA-MAG_X25k_003.jpg'\n    ('SA-MAG' = selected-area magnification, used for TEM diffraction-mode shots).\"\"\"\n    m = re.search(r'(SA-MAG|MAG)_X(\\d+)(k)?', file_name, re.IGNORECASE)\n    if not m:\n        return None, None\n    value = float(m.group(2)) * (1000.0 if m.group(3) else 1.0)\n    return value, m.group(1).upper()\n\n\ndef parse_microscopy_image(image_path, sample_code=None, technique=None, measurement_tag=None,\n                           metadata_txt_path=None):\n    # By convention the sidecar sits next to the image with the same basename, which is\n    # how it arrives from the data lake. The webhook/form lane instead receives it as a\n    # separate upload that an earlier n8n node writes to its own path, so that lane\n    # passes the location explicitly.\n    txt_path = metadata_txt_path or (os.path.splitext(image_path)[0] + '.txt')\n    metadata, format_detected = _parse_sidecar(txt_path)\n\n    technique = (technique or 'SEM').upper()\n\n    if not sample_code:\n        base_name = os.path.basename(image_path)\n        code_match = pd.Series([base_name]).str.extract(r'(RS\\d+|LP\\d+|RSMix\\d+|IEF-\\d+)', expand=False).dropna()\n        sample_code = code_match.iloc[0].upper() if len(code_match) > 0 else 'UNKNOWN'\n\n    sample_name_raw = os.path.basename(image_path)\n    instrument_name_raw = None\n    instrument_serial = None\n    scale_bar_marker = None\n    accelerating_voltage = None\n    working_distance = None\n    pixel_size_raw = None\n    detector_signal = None\n    image_resolution = None\n    image_dpi = None\n    vacuum_mode = None\n    emission_current = None\n    acquisition_date = None\n    acquisition_time = None\n    operator_cursor_annotations = None\n    control_software = None\n    mag = None\n    mag_source = None\n    operator_from_sidecar = None\n\n    if format_detected == 'hitachi_ini':\n        instrument_serial = metadata.get('SerialNumber')\n        instrument_name_raw = metadata.get('InstructName')\n        sample_name_raw = metadata.get('DataNumber', sample_name_raw)\n        scale_bar_marker = metadata.get('MicronMarker')\n        accelerating_voltage = metadata.get('AcceleratingVoltage')\n        working_distance = metadata.get('WorkingDistance')\n        pixel_size_raw = metadata.get('PixelSize')\n        detector_signal = metadata.get('SignalName')\n        image_resolution = metadata.get('DataSize')\n        dpi = metadata.get('DPI')\n        image_dpi = float(dpi) if dpi else None\n        vacuum_mode = metadata.get('Vacuum')\n        emission_current = metadata.get('EmissionCurrent')\n        acquisition_date = metadata.get('Date')\n        acquisition_time = metadata.get('Time')\n        control_software = 'Hitachi SEM Control Software'\n        if metadata.get('Magnification'):\n            try:\n                mag = float(str(metadata['Magnification']).lower().replace('x', '').strip())\n                mag_source = 'sidecar'\n            except ValueError:\n                pass\n\n    elif format_detected == 'jeol_dollar':\n        instrument_model = metadata.get('CM_INSTRUMENT')\n        instrument_name_raw = f\"JEOL {instrument_model}\" if instrument_model else None\n        sample_name_raw = metadata.get('CM_TITLE', sample_name_raw)\n        scale_bar_marker = metadata.get('SM_MICRON_MARKER')\n        accel = metadata.get('CM_ACCEL_VOLT')\n        accelerating_voltage = f\"{accel} kV\" if accel else None\n        wd = metadata.get('SM_WD')\n        working_distance = f\"{wd} mm\" if wd else None\n        detector_signal = metadata.get('CM_SIGNAL_NAME') or metadata.get('CM_DETECTOR_NAME')\n        full_size = metadata.get('CM_FULL_SIZE')\n        image_resolution = full_size.replace(' ', 'x') if full_size else None\n        emission_current = metadata.get('SM_EMI_CURRENT')\n        acquisition_date = metadata.get('CM_DATE')\n        acquisition_time = metadata.get('CM_TIME')\n        operator_from_sidecar = metadata.get('CM_OPERATOR')\n        operator_cursor_annotations = metadata.get('_cursor_annotations')\n        control_software = metadata.get('CM_FORMAT') or 'JEOL SEM Control Software'\n        if metadata.get('CM_MAG'):\n            try:\n                mag = float(metadata['CM_MAG'])\n                mag_source = 'sidecar'\n            except ValueError:\n                pass\n\n    magnification_mode = None\n    if mag is None:\n        fname_mag, fname_mode = _extract_magnification_from_filename(os.path.basename(image_path))\n        if fname_mag is not None:\n            mag = fname_mag\n            mag_source = 'filename'\n            magnification_mode = fname_mode\n\n    default_instrument_by_technique = {\n        'SEM': 'SEM equipment (see companion metadata)',\n        'FESEM': 'FESEM equipment (see companion metadata)',\n        'TEM': 'TEM equipment (see companion metadata)',\n    }\n    if instrument_name_raw:\n        instrument_name = instrument_name_raw + (f\" ({instrument_serial})\" if instrument_serial else '')\n    else:\n        instrument_name = default_instrument_by_technique.get(technique, 'Electron Microscope')\n\n    operator_name = operator_from_sidecar or 'Lab Manager'\n\n    measurement_tag_resolved = measurement_tag or (f\"mag_{int(mag)}x\" if mag else 'as_synthesized')\n\n    return {\n        'sample_code': sample_code,\n        'technique': technique,\n        'measurement_tag': measurement_tag_resolved,\n        'operator_name': operator_name,\n        'instrument_name': instrument_name,\n        'file_name': os.path.basename(image_path),\n        'raw_file_path': image_path,\n        'data_json': {\n            'header_metadata': {\n                'sample_name_raw': sample_name_raw,\n                'companion_metadata_format': format_detected,\n                'control_software': control_software,\n                'magnification_x': mag,\n                'magnification_source': mag_source,\n                'magnification_mode': magnification_mode,\n                'scale_bar_marker': scale_bar_marker,\n                'accelerating_voltage': accelerating_voltage,\n                'working_distance': working_distance,\n                'pixel_size_raw': pixel_size_raw,\n                'detector_signal': detector_signal,\n                'image_resolution': image_resolution,\n                'image_dpi': image_dpi,\n                'vacuum_mode': vacuum_mode,\n                'emission_current': emission_current,\n                'instrument_serial': instrument_serial,\n                'acquisition_date': acquisition_date,\n                'acquisition_time': acquisition_time,\n                'operator_cursor_annotations': operator_cursor_annotations,\n                'raw_instrument_metadata': metadata if format_detected == 'generic_key_value' else None,\n            },\n            'raw_data': {\n                'image_file': os.path.basename(image_path),\n                'companion_metadata_file': os.path.basename(txt_path) if metadata or format_detected else None,\n                'ai_vision_analysis': None,\n            }\n        }\n    }\n\n\n# ---------------------------------------------------------------------------\n# n8n glue (generated by src/sync_parsers_to_n8n.py - do not edit in the n8n UI,\n# edit src/parse_microscopy_image.py instead and re-run the sync script).\n# ---------------------------------------------------------------------------\nimport base64\n\nb64_data = _item['json'].get('data_file_base64')\n\nif b64_data:\n    original_name = _item['json'].get('file_name') or 'upload'\n    technique_for_path = (_item['json'].get('technique') or 'SEM').upper()\n    hash_prefix = (_item['json'].get('file_hash') or 'nohash')[:8]\n    target_dir = os.path.join('/home/node/data/raw_datalake', technique_for_path)\n    os.makedirs(target_dir, exist_ok=True)\n    target_path = os.path.join(target_dir, hash_prefix + '_' + original_name)\n    with open(target_path, 'wb') as _f:\n        _f.write(base64.b64decode(b64_data))\n    file_path = target_path\n    _item['json']['raw_file_path'] = target_path\n    _item['json']['file_name'] = os.path.basename(target_path)\nelse:\n    file_path = _item['json'].get('raw_file_path')\n\nsample_code = _item['json'].get('sample_code')\n\ntechnique = _item['json'].get('technique')\nresult = parse_microscopy_image(\n    file_path,\n    sample_code=sample_code,\n    technique=technique,\n    metadata_txt_path=_item['json'].get('instrument_metadata_written_path'),\n)\n\n_item['json']['sample_code'] = result['sample_code']\n_item['json']['technique'] = result['technique']\n_item['json']['measurement_tag'] = result['measurement_tag']\n_item['json']['operator_name'] = result.get('operator_name') or _item['json'].get('operator_name')\n_item['json']['instrument_name'] = result['instrument_name']\n_item['json']['file_name'] = result['file_name']\n_item['json']['raw_file_path'] = result['raw_file_path']\n_item['json']['data_json'] = result['data_json']\n\nreturn _item\n"
+        "pythonCode": "import os\nimport re\nimport pandas as pd\n\n# n8n's Python task runner sandbox permanently blocks the bare 'open' builtin\n# (it's in BUILTINS_DENY_DEFAULT regardless of any stdlib/external allow-list).\n# io.open is the exact same function, reachable because 'io' is on the allow-list -\n# shadow the name once here so every 'open(...)' call below works both locally and\n# inside the sandboxed runner.\nimport io\nopen = io.open\n\n\ndef _read_lines(txt_path):\n    # latin1 maps every byte 0-255 1:1, so it never raises - unlike a naive utf-8-first\n    # attempt, which can silently mis-decode a stray high byte (e.g. the JEOL sidecar's\n    # micro sign, 0xB5) into a spurious multi-byte codepoint instead of raising an error.\n    # These instrument text exports are Windows-locale, not UTF-8, so latin1 is correct.\n    #\n    # Read as BYTES and decode by hand, never text-mode open(): n8n's Python sandbox\n    # breaks `open(path, 'r')` with \"'NoneType' object is not callable\" (constructing\n    # the internal TextIOWrapper is blocked) while binary mode works fine. Verified\n    # empirically against the live runner.\n    with open(txt_path, 'rb') as f:\n        text = f.read().decode('latin1', errors='ignore')\n    # A couple of real sidecars in this data lake turned out to be non-text binary\n    # data under a misleading .txt extension - latin1 decodes it without raising\n    # (every byte maps 1:1), but a literal NUL byte can end up embedded in whatever\n    # garbage key/value the generic scan below picks up, and Postgres's jsonb type\n    # rejects a NUL byte in any string outright ('unsupported Unicode escape sequence').\n    # Strip it here so a bad sidecar degrades to no metadata instead of a DB error.\n    text = text.replace('\\x00', '')\n    return [l.rstrip('\\r') for l in text.split('\\n')]\n\n\n# El Hitachi nombra cada micrografia como <codigo><contador><aumento>, sin\n# ningun separador: RS3520000(x400).jpg es la imagen 0000 de la muestra RS352,\n# y RS10080032(x400).jpg es la 0032 de RS1008. El contador siempre ocupa\n# exactamente cuatro digitos, asi que la frontera entre codigo y contador es\n# la posicion \"cuatro digitos antes del parentesis del aumento\".\n#\n# Por que importa: sin quitarlo, el `RS\\d+` de mas abajo es gloton y se traga\n# tambien el contador, devolviendo muestras que no existen (\"RS10080032\").\n# La ingestion crea entonces una fila placeholder por cada una de ellas, y la\n# micrografia queda colgada de esa fila fantasma en vez de la muestra real.\n# Eso fue exactamente lo que paso: 988 muestras inventadas en\n# synthesis_experiments y 1.009 micrografias desviadas de 297 muestras reales.\n#\n# Solo se recorta cuando el nombre encaja en la forma completa (codigo, cuatro\n# digitos, y el \"(x\" del aumento). Un nombre que no la cumpla se devuelve tal\n# cual, para no estropear ficheros que sigan otro convenio.\n_SEM_COUNTER_RE = re.compile(r'^([A-Za-z]+-?\\d+?)\\d{4}\\(x', re.IGNORECASE)\n\n\ndef _strip_image_counter(base_name):\n    \"\"\"Quita el contador de imagen de 4 digitos del nombre de una micrografia.\n\n    >>> _strip_image_counter('RS3520000(x400).jpg')\n    'RS352'\n    >>> _strip_image_counter('RS10080032(x1.0k)_alt.jpg')\n    'RS1008'\n    >>> _strip_image_counter('RS1883_survey.jpg')   # otra forma: sin tocar\n    'RS1883_survey.jpg'\n    \"\"\"\n    match = _SEM_COUNTER_RE.match(base_name)\n    return match.group(1) if match else base_name\n\n\ndef _parse_sidecar(txt_path):\n    \"\"\"Returns (metadata_dict, format_name) or ({}, None) if no sidecar exists.\"\"\"\n    if not os.path.exists(txt_path):\n        return {}, None\n\n    lines = _read_lines(txt_path)\n    if not lines:\n        return {}, None\n\n    first = lines[0].strip()\n\n    if first.startswith('[') and first.endswith(']'):\n        metadata = {}\n        for l in lines[1:]:\n            if '=' in l:\n                k, v = l.split('=', 1)\n                k = k.strip()\n                if k:\n                    metadata[k] = v.strip()\n        return metadata, 'hitachi_ini'\n\n    if first.startswith('$'):\n        metadata = {}\n        annotations = []\n        for l in lines:\n            l = l.strip()\n            if not l:\n                continue\n            m = re.match(r'^\\$+([A-Za-z0-9_%-]+)\\s*(.*)$', l)\n            if not m:\n                continue\n            key, value = m.group(1), m.group(2).strip()\n            if key.startswith('AN_TEXT'):\n                qm = re.search(r'\"([^\"]*)\"', value)\n                if qm and qm.group(1):\n                    annotations.append(qm.group(1))\n                continue\n            if key and key not in metadata:\n                metadata[key] = value\n        if annotations:\n            metadata['_cursor_annotations'] = annotations\n        return metadata, 'jeol_dollar'\n\n    metadata = {}\n    for l in lines:\n        if '=' in l:\n            k, v = l.split('=', 1)\n            k = k.strip()\n            if k:\n                metadata[k] = v.strip()\n    return metadata, ('generic_key_value' if metadata else None)\n\n\ndef _extract_magnification_from_filename(file_name):\n    \"\"\"TEM images have no sidecar at all - the real magnification is embedded in the\n    filename itself, e.g. '..._MAG_X3000_001.jpg' or '..._SA-MAG_X25k_003.jpg'\n    ('SA-MAG' = selected-area magnification, used for TEM diffraction-mode shots).\"\"\"\n    m = re.search(r'(SA-MAG|MAG)_X(\\d+)(k)?', file_name, re.IGNORECASE)\n    if not m:\n        return None, None\n    value = float(m.group(2)) * (1000.0 if m.group(3) else 1.0)\n    return value, m.group(1).upper()\n\n\ndef parse_microscopy_image(image_path, sample_code=None, technique=None, measurement_tag=None,\n                           metadata_txt_path=None):\n    # By convention the sidecar sits next to the image with the same basename, which is\n    # how it arrives from the data lake. The webhook/form lane instead receives it as a\n    # separate upload that an earlier n8n node writes to its own path, so that lane\n    # passes the location explicitly.\n    txt_path = metadata_txt_path or (os.path.splitext(image_path)[0] + '.txt')\n    metadata, format_detected = _parse_sidecar(txt_path)\n\n    technique = (technique or 'SEM').upper()\n\n    if not sample_code:\n        base_name = os.path.basename(image_path)\n        code_match = pd.Series([_strip_image_counter(base_name)]).str.extract(\n            r'(RS\\d+|LP\\d+|RSMix\\d+|IEF-\\d+)', expand=False).dropna()\n        sample_code = code_match.iloc[0].upper() if len(code_match) > 0 else 'UNKNOWN'\n\n    sample_name_raw = os.path.basename(image_path)\n    instrument_name_raw = None\n    instrument_serial = None\n    scale_bar_marker = None\n    accelerating_voltage = None\n    working_distance = None\n    pixel_size_raw = None\n    detector_signal = None\n    image_resolution = None\n    image_dpi = None\n    vacuum_mode = None\n    emission_current = None\n    acquisition_date = None\n    acquisition_time = None\n    operator_cursor_annotations = None\n    control_software = None\n    mag = None\n    mag_source = None\n    operator_from_sidecar = None\n\n    if format_detected == 'hitachi_ini':\n        instrument_serial = metadata.get('SerialNumber')\n        instrument_name_raw = metadata.get('InstructName')\n        sample_name_raw = metadata.get('DataNumber', sample_name_raw)\n        scale_bar_marker = metadata.get('MicronMarker')\n        accelerating_voltage = metadata.get('AcceleratingVoltage')\n        working_distance = metadata.get('WorkingDistance')\n        pixel_size_raw = metadata.get('PixelSize')\n        detector_signal = metadata.get('SignalName')\n        image_resolution = metadata.get('DataSize')\n        dpi = metadata.get('DPI')\n        image_dpi = float(dpi) if dpi else None\n        vacuum_mode = metadata.get('Vacuum')\n        emission_current = metadata.get('EmissionCurrent')\n        acquisition_date = metadata.get('Date')\n        acquisition_time = metadata.get('Time')\n        control_software = 'Hitachi SEM Control Software'\n        if metadata.get('Magnification'):\n            try:\n                mag = float(str(metadata['Magnification']).lower().replace('x', '').strip())\n                mag_source = 'sidecar'\n            except ValueError:\n                pass\n\n    elif format_detected == 'jeol_dollar':\n        instrument_model = metadata.get('CM_INSTRUMENT')\n        instrument_name_raw = f\"JEOL {instrument_model}\" if instrument_model else None\n        sample_name_raw = metadata.get('CM_TITLE', sample_name_raw)\n        scale_bar_marker = metadata.get('SM_MICRON_MARKER')\n        accel = metadata.get('CM_ACCEL_VOLT')\n        accelerating_voltage = f\"{accel} kV\" if accel else None\n        wd = metadata.get('SM_WD')\n        working_distance = f\"{wd} mm\" if wd else None\n        detector_signal = metadata.get('CM_SIGNAL_NAME') or metadata.get('CM_DETECTOR_NAME')\n        full_size = metadata.get('CM_FULL_SIZE')\n        image_resolution = full_size.replace(' ', 'x') if full_size else None\n        emission_current = metadata.get('SM_EMI_CURRENT')\n        acquisition_date = metadata.get('CM_DATE')\n        acquisition_time = metadata.get('CM_TIME')\n        operator_from_sidecar = metadata.get('CM_OPERATOR')\n        operator_cursor_annotations = metadata.get('_cursor_annotations')\n        control_software = metadata.get('CM_FORMAT') or 'JEOL SEM Control Software'\n        if metadata.get('CM_MAG'):\n            try:\n                mag = float(metadata['CM_MAG'])\n                mag_source = 'sidecar'\n            except ValueError:\n                pass\n\n    magnification_mode = None\n    if mag is None:\n        fname_mag, fname_mode = _extract_magnification_from_filename(os.path.basename(image_path))\n        if fname_mag is not None:\n            mag = fname_mag\n            mag_source = 'filename'\n            magnification_mode = fname_mode\n\n    default_instrument_by_technique = {\n        'SEM': 'SEM equipment (see companion metadata)',\n        'FESEM': 'FESEM equipment (see companion metadata)',\n        'TEM': 'TEM equipment (see companion metadata)',\n    }\n    if instrument_name_raw:\n        instrument_name = instrument_name_raw + (f\" ({instrument_serial})\" if instrument_serial else '')\n    else:\n        instrument_name = default_instrument_by_technique.get(technique, 'Electron Microscope')\n\n    operator_name = operator_from_sidecar or 'Lab Manager'\n\n    measurement_tag_resolved = measurement_tag or (f\"mag_{int(mag)}x\" if mag else 'as_synthesized')\n\n    return {\n        'sample_code': sample_code,\n        'technique': technique,\n        'measurement_tag': measurement_tag_resolved,\n        'operator_name': operator_name,\n        'instrument_name': instrument_name,\n        'file_name': os.path.basename(image_path),\n        'raw_file_path': image_path,\n        'data_json': {\n            'header_metadata': {\n                'sample_name_raw': sample_name_raw,\n                'companion_metadata_format': format_detected,\n                'control_software': control_software,\n                'magnification_x': mag,\n                'magnification_source': mag_source,\n                'magnification_mode': magnification_mode,\n                'scale_bar_marker': scale_bar_marker,\n                'accelerating_voltage': accelerating_voltage,\n                'working_distance': working_distance,\n                'pixel_size_raw': pixel_size_raw,\n                'detector_signal': detector_signal,\n                'image_resolution': image_resolution,\n                'image_dpi': image_dpi,\n                'vacuum_mode': vacuum_mode,\n                'emission_current': emission_current,\n                'instrument_serial': instrument_serial,\n                'acquisition_date': acquisition_date,\n                'acquisition_time': acquisition_time,\n                'operator_cursor_annotations': operator_cursor_annotations,\n                'raw_instrument_metadata': metadata if format_detected == 'generic_key_value' else None,\n            },\n            'raw_data': {\n                'image_file': os.path.basename(image_path),\n                'companion_metadata_file': os.path.basename(txt_path) if metadata or format_detected else None,\n                'ai_vision_analysis': None,\n            }\n        }\n    }\n\n\n# ---------------------------------------------------------------------------\n# n8n glue (generated by src/sync_parsers_to_n8n.py - do not edit in the n8n UI,\n# edit src/parse_microscopy_image.py instead and re-run the sync script).\n# ---------------------------------------------------------------------------\nimport base64\n\nb64_data = _item['json'].get('data_file_base64')\n\nif b64_data:\n    original_name = _item['json'].get('file_name') or 'upload'\n    technique_for_path = (_item['json'].get('technique') or 'SEM').upper()\n    hash_prefix = (_item['json'].get('file_hash') or 'nohash')[:8]\n    target_dir = os.path.join('/home/node/data/raw_datalake', technique_for_path)\n    os.makedirs(target_dir, exist_ok=True)\n    target_path = os.path.join(target_dir, hash_prefix + '_' + original_name)\n    with open(target_path, 'wb') as _f:\n        _f.write(base64.b64decode(b64_data))\n    file_path = target_path\n    _item['json']['raw_file_path'] = target_path\n    _item['json']['file_name'] = os.path.basename(target_path)\nelse:\n    file_path = _item['json'].get('raw_file_path')\n\nsample_code = _item['json'].get('sample_code')\n\ntechnique = _item['json'].get('technique')\nresult = parse_microscopy_image(\n    file_path,\n    sample_code=sample_code,\n    technique=technique,\n    metadata_txt_path=_item['json'].get('instrument_metadata_written_path'),\n)\n\n_item['json']['sample_code'] = result['sample_code']\n_item['json']['technique'] = result['technique']\n_item['json']['measurement_tag'] = result['measurement_tag']\n_item['json']['operator_name'] = result.get('operator_name') or _item['json'].get('operator_name')\n_item['json']['instrument_name'] = result['instrument_name']\n_item['json']['file_name'] = result['file_name']\n_item['json']['raw_file_path'] = result['raw_file_path']\n_item['json']['data_json'] = result['data_json']\n\nreturn _item\n"
       },
       "id": "8f42346f-10d9-46ac-8a9c-f0478da9ccb9",
       "name": "Parse Microscopy (.jpg)",
@@ -2009,7 +2011,8 @@
       "position": [
         6000,
         720
-      ]
+      ],
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -2079,7 +2082,7 @@
               "id": "m11",
               "name": "data_json",
               "type": "object",
-              "value": "={{ { ...$('Parse Microscopy (.jpg)').item.json.data_json, raw_data: { ...$('Parse Microscopy (.jpg)').item.json.data_json.raw_data, ai_vision_analysis: { is_microscopy_image: $json.output?.is_microscopy_image ?? $json.is_microscopy_image ?? null, modality_guess: $json.output?.modality_guess ?? $json.output?.inferred_modality ?? $json.modality_guess ?? null, morphology_description: $json.output?.morphology_description ?? $json.output?.qualitative_description ?? $json.morphology_description ?? null, scale_bar_text_on_image: $json.output?.scale_bar_text_on_image ?? $json.scale_bar_text_on_image ?? null, confidence: $json.output?.confidence ?? $json.confidence ?? null, reasoning: $json.output?.reasoning ?? $json.reasoning ?? null } } } }}"
+              "value": "={{ (() => { let parsed = {}; try { parsed = typeof $json.output === 'string' ? JSON.parse($json.output) : ($json.output || $json); } catch (e) { parsed = $json.output || $json; } return { ...$('Parse Microscopy (.jpg)').item.json.data_json, raw_data: { ...$('Parse Microscopy (.jpg)').item.json.data_json.raw_data, ai_vision_analysis: { is_microscopy_image: parsed.is_microscopy_image ?? null, modality_guess: parsed.modality_guess ?? parsed.microscopy_modality ?? parsed.inferred_modality ?? null, morphology_description: parsed.morphology_description ?? parsed.qualitative_description ?? null, scale_bar_text_on_image: parsed.scale_bar_text_on_image ?? null, confidence: parsed.confidence ?? null, reasoning: parsed.reasoning ?? null } } }; })() }}"
             }
           ]
         },
@@ -2968,34 +2971,13 @@
       "position": [
         6192,
         272
-      ]
-    },
-    {
-      "parameters": {
-        "model": "qwen2.5vl:7b",
-        "options": {
-          "numCtx": 8192
-        }
-      },
-      "id": "a1b2c301-0000-0000-0000-000000000001",
-      "name": "Ollama Chat Model (Image Fallback)",
-      "type": "@n8n/n8n-nodes-langchain.lmChatOllama",
-      "typeVersion": 1,
-      "position": [
-        6880,
-        1136
       ],
-      "credentials": {
-        "ollamaApi": {
-          "id": "KtOCxPRFPXTgPjso",
-          "name": "Ollama account"
-        }
-      }
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO ai_agent_calls (execution_id, agent_node, sample_code, technique, model_provider, model_name, is_fallback, success, confidence) VALUES ('{{ $execution.id }}', 'AI Agent - Image Analizer', '{{ $('Parse Microscopy (.jpg)').item.json.sample_code }}', '{{ $('Parse Microscopy (.jpg)').item.json.technique }}', 'gemini', 'gemini-3.6-flash', false, true, {{ (() => { const c = Number($json.output?.confidence ?? $json.confidence); return Number.isFinite(c) ? c : 'NULL'; })() }});",
+        "query": "INSERT INTO ai_agent_calls (execution_id, agent_node, sample_code, technique, model_provider, model_name, is_fallback, success, confidence) VALUES ('{{ $execution.id }}', 'AI Agent - Image Analizer', '{{ $('Parse Microscopy (.jpg)').item.json.sample_code }}', '{{ $('Parse Microscopy (.jpg)').item.json.technique }}', 'openrouter', 'google/gemini-2.5-flash', false, true, {{ (() => { let p = {}; try { p = typeof $json.output === 'string' ? JSON.parse($json.output) : ($json.output || $json); } catch(e) { p = $json.output || $json; } const c = Number(p.confidence); return Number.isFinite(c) ? c : 'NULL'; })() }});",
         "options": {}
       },
       "id": "a1b2c301-0000-0000-0000-000000000003",
@@ -3016,7 +2998,7 @@
     {
       "parameters": {
         "operation": "executeQuery",
-        "query": "INSERT INTO ai_agent_calls (execution_id, agent_node, sample_code, technique, model_provider, model_name, is_fallback, success, error_message) VALUES ('{{ $execution.id }}', 'AI Agent - Image Analizer', '{{ $('Parse Microscopy (.jpg)').item.json.sample_code }}', '{{ $('Parse Microscopy (.jpg)').item.json.technique }}', 'gemini', 'gemini-3.6-flash', false, false, '{{ ($json.error?.message || $json.error || 'unknown').toString().replace(/'/g, \"''\").slice(0,500) }}');",
+        "query": "INSERT INTO ai_agent_calls (execution_id, agent_node, sample_code, technique, model_provider, model_name, is_fallback, success, error_message) VALUES ('{{ $execution.id }}', 'AI Agent - Image Analizer', '{{ $('Parse Microscopy (.jpg)').item.json.sample_code }}', '{{ $('Parse Microscopy (.jpg)').item.json.technique }}', 'openrouter', 'google/gemini-2.5-flash', false, false, '{{ ($json.error?.message || $json.error || 'unknown').toString().replace(/'/g, \"''\").slice(0,500) }}');",
         "options": {}
       },
       "id": "a1b2c301-0000-0000-0000-000000000004",
@@ -3033,77 +3015,6 @@
           "name": "ALCheMy PostgreSQL Credential"
         }
       }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO ai_agent_calls (execution_id, agent_node, sample_code, technique, model_provider, model_name, is_fallback, success, confidence) VALUES ('{{ $execution.id }}', 'AI Agent - Image Analizer', '{{ $('Parse Microscopy (.jpg)').item.json.sample_code }}', '{{ $('Parse Microscopy (.jpg)').item.json.technique }}', 'ollama', 'qwen2.5vl:7b', true, true, {{ (() => { const c = Number($json.output?.confidence ?? $json.confidence); return Number.isFinite(c) ? c : 'NULL'; })() }});",
-        "options": {}
-      },
-      "id": "a1b2c301-0000-0000-0000-000000000005",
-      "name": "Log AI Call - Image (Ollama OK)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        7248,
-        992
-      ],
-      "credentials": {
-        "postgres": {
-          "id": "dTKBybMDqtv6Qt85",
-          "name": "ALCheMy PostgreSQL Credential"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "operation": "executeQuery",
-        "query": "INSERT INTO ai_agent_calls (execution_id, agent_node, sample_code, technique, model_provider, model_name, is_fallback, success, error_message) VALUES ('{{ $execution.id }}', 'AI Agent - Image Analizer', '{{ $('Parse Microscopy (.jpg)').item.json.sample_code }}', '{{ $('Parse Microscopy (.jpg)').item.json.technique }}', 'ollama', 'qwen2.5vl:7b', true, false, '{{ ($json.error?.message || $json.error || 'unknown').toString().replace(/'/g, \"''\").slice(0,500) }}');",
-        "options": {}
-      },
-      "id": "a1b2c301-0000-0000-0000-000000000006",
-      "name": "Log AI Call - Image (Ollama Failed)",
-      "type": "n8n-nodes-base.postgres",
-      "typeVersion": 2.6,
-      "position": [
-        7248,
-        1168
-      ],
-      "credentials": {
-        "postgres": {
-          "id": "dTKBybMDqtv6Qt85",
-          "name": "ALCheMy PostgreSQL Credential"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "promptType": "define",
-        "text": "={{ \"Analyze the attached electron microscopy image '\" + ($json.file_name || '') + \"' for sample code \" + $json.sample_code + \" measured with technique \" + $json.technique + \". Describe what you see qualitatively; do not attempt to measure or calculate any size.\" }}",
-        "hasOutputParser": true,
-        "messages": {
-          "messageValues": [
-            {
-              "message": "You are an expert Materials Chemistry Vision AI Agent specialized in describing Electron Microscopy micrographs (SEM, FESEM, TEM, HRTEM, and STEM).\n\nIMPORTANT CONTEXT: real instrument metadata (magnification, voltage, working distance, scale bar length, acquisition date) has already been extracted deterministically from the instrument's own companion metadata file BEFORE this step, whenever that file exists. Your job is narrow and purely qualitative - you are not the source of truth for any number.\n\nYOUR ONLY OBJECTIVES:\n1. Verify if the attached image is a genuine electron microscopy micrograph (is_microscopy_image: true/false). If it is a personal photo, a plot, a spectrum screenshot, text, or any other non-micrograph image, set is_microscopy_image: false and confidence: 0.\n2. Guess the likely microscopy modality from visual style alone (e.g. SEM, FESEM, TEM) - this is informational only, the declared technique field is always authoritative.\n3. Describe particle/crystal/domain morphology in qualitative, hedged language (e.g. 'appears to show faceted, roughly octahedral crystals', 'aggregated porous sheets') - describe shape and texture, never a numeric size.\n4. If a scale bar caption is printed directly on the image (e.g. '500 nm', '10 um', 'x200'), transcribe that text verbatim into scale_bar_text_on_image. Do NOT use the scale bar, or pixel counting, to calculate, estimate, or infer any size yourself - only report the text if it is actually printed on the image.\n5. Give an overall confidence score (integer 0-100) for your qualitative read.\n\nRULES & CONSTRAINTS:\n- NEVER output a numeric particle/crystal size in nm or um that you calculated or estimated yourself - you do not have the ability to measure images reliably, and a fabricated number is worse than no number.\n- Do not hallucinate morphology details that are not visible.\n- Return ONLY a valid JSON payload matching the required output schema."
-            },
-            {
-              "type": "HumanMessagePromptTemplate",
-              "messageType": "imageBinary",
-              "binaryImageDataKey": "data_file"
-            }
-          ]
-        },
-        "batching": {}
-      },
-      "id": "a1b2c301-0000-0000-0000-000000000007",
-      "name": "Ollama Vision Chain (Fallback)",
-      "type": "@n8n/n8n-nodes-langchain.chainLlm",
-      "typeVersion": 1.9,
-      "position": [
-        6864,
-        848
-      ],
-      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -3125,28 +3036,6 @@
       "position": [
         6176,
         720
-      ]
-    },
-    {
-      "parameters": {
-        "mode": "jsonToBinary",
-        "convertAllData": false,
-        "sourceKey": "data_file_base64",
-        "destinationKey": "data_file",
-        "options": {
-          "dataIsBase64": true,
-          "fileName": "={{ $json.file_name }}",
-          "keepSource": true,
-          "mimeType": "={{ $json.file_ext === 'bmp' ? 'image/bmp' : 'image/jpeg' }}"
-        }
-      },
-      "id": "a1b2c301-0000-0000-0000-000000000009",
-      "name": "Convert Base64 to Binary (Image Fallback)",
-      "type": "n8n-nodes-base.moveBinaryData",
-      "typeVersion": 1.1,
-      "position": [
-        6704,
-        848
       ]
     },
     {
@@ -3252,6 +3141,21 @@
       "typeVersion": 1,
       "id": "ce16a472-222b-4bd7-80bd-fbae058f25d9",
       "name": "Sticky Note8"
+    },
+    {
+      "id": "51319279-1557-4d6c-8462-554c41bf64ee",
+      "name": "Set Error - Parser Failed",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        6452,
+        -180
+      ],
+      "parameters": {
+        "mode": "runOnceForEachItem",
+        "language": "javaScript",
+        "jsCode": "// A deterministic parser threw (corrupt or unreadable file). Recover the item as it was\n// before parsing so the governance branch (audit_log + HTTP 400 / email) has every field.\nconst base = { ...$('Clear Binary Before Parse').item.json };\ndelete base.data_file_base64;\nconst err = $json.error;\nconst msg = (err && (err.message || err)) || 'unknown parser error';\nreturn { json: { ...base,\n  verdict: 'DENIED',\n  cause: 'PARSER_FAILED: the file could not be read by the ' + (base.technique || '') + ' parser (' + String(msg).slice(0, 200) + '). The file is probably corrupt or not an instrument export.',\n  result: 'PARSE_ERROR' } };"
+      }
     }
   ],
   "pinData": {},
@@ -3447,11 +3351,6 @@
         [
           {
             "node": "AI Agent - Image Analizer",
-            "type": "ai_outputParser",
-            "index": 0
-          },
-          {
-            "node": "Ollama Vision Chain (Fallback)",
             "type": "ai_outputParser",
             "index": 0
           }
@@ -3783,6 +3682,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -3791,6 +3697,13 @@
         [
           {
             "node": "DB Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
             "type": "main",
             "index": 0
           }
@@ -3805,6 +3718,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -3813,6 +3733,13 @@
         [
           {
             "node": "DB Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
             "type": "main",
             "index": 0
           }
@@ -3827,6 +3754,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -3835,6 +3769,13 @@
         [
           {
             "node": "DB Update",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
             "type": "main",
             "index": 0
           }
@@ -3962,7 +3903,7 @@
             "index": 0
           },
           {
-            "node": "Convert Base64 to Binary (Image Fallback)",
+            "node": "Set Error - Image AI Failure",
             "type": "main",
             "index": 0
           }
@@ -4193,42 +4134,10 @@
             "type": "main",
             "index": 0
           }
-        ]
-      ]
-    },
-    "Ollama Chat Model (Image Fallback)": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Ollama Vision Chain (Fallback)",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Ollama Vision Chain (Fallback)": {
-      "main": [
-        [
-          {
-            "node": "Merge AI Analysis - Microscopy",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Log AI Call - Image (Ollama OK)",
-            "type": "main",
-            "index": 0
-          }
         ],
         [
           {
-            "node": "Set Error - Image AI Failure",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Log AI Call - Image (Ollama Failed)",
+            "node": "Set Error - Parser Failed",
             "type": "main",
             "index": 0
           }
@@ -4243,6 +4152,13 @@
             "type": "main",
             "index": 0
           }
+        ],
+        [
+          {
+            "node": "Set Error - Parser Failed",
+            "type": "main",
+            "index": 0
+          }
         ]
       ]
     },
@@ -4251,17 +4167,6 @@
         [
           {
             "node": "AI Agent - Image Analizer",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Convert Base64 to Binary (Image Fallback)": {
-      "main": [
-        [
-          {
-            "node": "Ollama Vision Chain (Fallback)",
             "type": "main",
             "index": 0
           }
@@ -4285,6 +4190,22 @@
           }
         ]
       ]
+    },
+    "Set Error - Parser Failed": {
+      "main": [
+        [
+          {
+            "node": "If - Webhook Origin (Fallback Response)",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Auditory Log",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "active": true,
@@ -4293,10 +4214,9 @@
     "binaryMode": "separate",
     "availableInMCP": false
   },
-  "versionId": "c0d66e9a-4053-4853-9175-5c430262ec99",
+  "versionId": "5d694f0c-866c-4b60-8651-c7b8868f9e1f",
   "meta": {
-    "templateCredsSetupCompleted": true,
-    "instanceId": "0d073460602c6db9b70ebba9e3b659d24a7bee5566e27aadaafc92a0166ea367"
+    "templateCredsSetupCompleted": true
   },
   "nodeGroups": [],
   "id": "6p4lEVEe8rwUgEkO",

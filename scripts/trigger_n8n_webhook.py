@@ -7,6 +7,7 @@ import os
 import sys
 import json
 import argparse
+import mimetypes
 import requests
 
 # Default Webhook Endpoint
@@ -32,10 +33,14 @@ def send_webhook(file_path, technique='PXRD', sample_code='SMP-0011', operator_n
         'operator_name': operator_name
     }
     
+    mime_type, _ = mimetypes.guess_type(file_path)
+    if not mime_type:
+        mime_type = 'application/octet-stream'
+
     try:
         with open(file_path, 'rb') as f:
-            files = {'data_file': (os.path.basename(file_path), f)}
-            response = requests.post(url, data=payload, files=files, timeout=15)
+            files = {'data_file': (os.path.basename(file_path), f, mime_type)}
+            response = requests.post(url, data=payload, files=files, timeout=60)
             
         print(f"\n📡 Webhook Response Status Code: {response.status_code}")
         try:
