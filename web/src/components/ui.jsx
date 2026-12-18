@@ -186,6 +186,69 @@ export function Term({ k, children }) {
   )
 }
 
+/* --------------------------------------------------------------------------
+   Footnote — marca de "este valor esta recortado a proposito".
+
+   Una daga (†) volada junto al dato; al pasar el raton o enfocarla con el
+   teclado abre la explicacion. La misma frase se repite como nota al pie
+   visible (FootnoteText), porque un tooltip no existe en una pantalla tactil
+   ni en una captura: la marca invita a mirar, la nota al pie garantiza que se
+   lea.
+   -------------------------------------------------------------------------- */
+export function FootnoteMark({ symbol = '†', label, children }) {
+  const [open, setOpen] = useState(false)
+  const id = useId()
+  return (
+    <span className="relative inline-block align-super">
+      <button
+        type="button"
+        aria-label={label}
+        aria-describedby={open ? id : undefined}
+        aria-expanded={open}
+        onMouseEnter={() => setOpen(true)}
+        onMouseLeave={() => setOpen(false)}
+        onFocus={() => setOpen(true)}
+        onBlur={() => setOpen(false)}
+        onClick={() => setOpen((v) => !v)}
+        className="cursor-help border-0 bg-transparent px-0.5 text-[0.6em] leading-none"
+        style={{ color: 'var(--accent-secondary-text, var(--accent-secondary))', font: 'inherit', fontSize: '0.6em' }}
+      >
+        {symbol}
+      </button>
+      {open && (
+        <span
+          role="tooltip"
+          id={id}
+          className="absolute bottom-full right-0 z-50 mb-2 block w-72 rounded-[var(--radius-card)] p-3 text-left text-sm normal-case tracking-normal"
+          style={{
+            background: 'var(--surface-elevated)',
+            border: 'var(--border-card) solid var(--accent-secondary)',
+            color: 'var(--text-secondary)',
+            fontFamily: 'var(--font-body, inherit)',
+            lineHeight: 1.5,
+          }}
+        >
+          {children}
+        </span>
+      )}
+    </span>
+  )
+}
+
+export function FootnoteText({ symbol = '†', children }) {
+  return (
+    <p
+      className="mt-4 flex gap-2 pt-3 text-xs"
+      style={{ borderTop: '1px dashed var(--surface-border)', color: 'var(--text-muted)', lineHeight: 1.5 }}
+    >
+      <span aria-hidden style={{ color: 'var(--accent-secondary-text, var(--accent-secondary))' }}>
+        {symbol}
+      </span>
+      <span>{children}</span>
+    </p>
+  )
+}
+
 /* Bloque de "todavia no escrito". Deliberadamente visible: mientras el
    esqueleto se rellena, un hueco tiene que verse como un hueco. */
 export function Placeholder({ children, source }) {

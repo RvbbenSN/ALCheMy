@@ -461,6 +461,12 @@ def main(argv: list[str] | None = None) -> int:
         "data": base64.b64encode(q.tobytes()).decode("ascii"),
     }
 
+    # Antes de escribir: probabilidades a pasos del 5 % y metales con seudonimo,
+    # porque el JSON es publico (ver scripts/proteger_rejilla_simulador.py).
+    from scripts.proteger_rejilla_simulador import guardar_clave, proteger
+    payload, clave = proteger(payload, proba)
+    guardar_clave(clave, model_slug)
+
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(payload, separators=(",", ":")), encoding="utf-8")
     print("escrito %s (%.0f KB)" % (OUT.relative_to(ROOT), OUT.stat().st_size / 1024))

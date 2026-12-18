@@ -1634,6 +1634,27 @@ además de la técnica —**nadie puede sondear el modelo** para reconstruir la 
 aprendió— y un precio, que es que la rejilla cuantiza y hay que regenerarla al cambiar de
 modelo. El paso 3 es ese precio.
 
+### `scripts/proteger_rejilla_simulador.py`
+Recorta la rejilla del simulador antes de publicarla: las probabilidades pasan a
+**pasos del 5 %** y los metales a **seudónimos** ("Metal A" … "Metal K") en orden
+barajado. Problema que resuelve: `web/public/data/simulator_grid.json` lo puede
+descargar cualquiera sin pasar por la pantalla, y con la resolución completa y los
+nombres reales era una tabla de consulta de resultados de laboratorio sin publicar.
+Por eso el recorte va **en los datos**: redondear solo al pintar dejaría el valor
+exacto en el JSON. Dos detalles que importan: (1) el redondeo usa el método del
+*mayor resto*, para que las tres clases sumen siempre 100 % y no 95 o 105; (2) el
+orden de los metales se baraja con azar del sistema (`secrets`), porque mantener el
+orden alfabético real haría que cualquiera que lea este script, que es público,
+supiera que "Metal A" es Bi. La clave seudónimo → metal se guarda en
+`_lab/archivo/simulator_metal_key.json` (privado). Medido sobre la rejilla del v5:
+error máximo 3,3 puntos por clase y la clase ganadora cambia en el 0,7 % de las
+celdas. `build_simulator_grid.py` llama a `proteger()` al final, así que una rejilla
+regenerada sale ya recortada; ejecutarlo a mano sobre una ya recortada no hace nada.
+Reuso: `a_veintavos(proba)` vale para redondear cualquier reparto de probabilidades
+a pasos fijos sin romper la suma. En la web, la marca `†` con tooltip y la nota al
+pie salen de `FootnoteMark` / `FootnoteText` en `web/src/components/ui.jsx`,
+reutilizables para cualquier otro dato que se recorte.
+
 ### `scripts/export_notebook_prose.py`
 Saca a Markdown **solo la prosa** de los siete cuadernos, ya seudonimizada, en
 `handoff/notebook_prose/`. Problema que resuelve: el texto de los cuadernos es

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Badge, Button, Card } from './ui.jsx'
+import { Badge, Button, Card, FootnoteMark, FootnoteText } from './ui.jsx'
+import { useLocale } from '../i18n/LocaleContext.jsx'
 
 /* --------------------------------------------------------------------------
    Simulator — predicciones del modelo real, servidas desde una rejilla.
@@ -17,20 +18,85 @@ import { Badge, Button, Card } from './ui.jsx'
    Los ejes no salen del rango observado en el laboratorio. Dejar pedir 200 C
    cuando el historico llega a 160 seria invitar al modelo a extrapolar y
    presentar el resultado como si valiera lo mismo.
+
+   Valores recortados a proposito (scripts/proteger_rejilla_simulador.py):
+   la rejilla publica trae las probabilidades en pasos del 5 % y los metales
+   con seudonimo ("Metal A"...), en orden barajado. El recorte esta en los
+   DATOS, no aqui: redondear solo al pintar dejaria el valor exacto en el JSON
+   que cualquiera puede descargar. Esta pantalla solo lo dice, con la daga †
+   y la nota al pie.
    -------------------------------------------------------------------------- */
 
-const LABEL = {
-  temp_target_c: { text: 'Target temperature', unit: '°C' },
-  time_hours: { text: 'Reaction time', unit: 'h' },
-  lm_ratio: { text: 'Ligand : metal ratio', unit: '' },
-  mod_carboxylic_mmol: { text: 'Carboxylic modulator', unit: 'mmol' },
+const TXT = {
+  en: {
+    axis: {
+      temp_target_c: 'Target temperature',
+      time_hours: 'Reaction time',
+      lm_ratio: 'Ligand : metal ratio',
+      mod_carboxylic_mmol: 'Carboxylic modulator',
+    },
+    cls: { AMORFO: 'Amorphous solid', INCIPIENTE: 'Incipient / mixed', CRISTALINO: 'Pure crystalline phase' },
+    failed: 'The prediction grid could not be loaded, so the simulator is unavailable right now.',
+    loading: 'Loading the prediction grid…',
+    realTitle: 'These are real predictions.',
+    realBody1: ' They come from ',
+    realBody2:
+      ', the Random Forest in the model registry, evaluated ahead of time over every combination below. The controls step between precomputed values rather than sliding continuously, and they stop at the limits actually explored in the laboratory — asking the model about 200 °C when the record ends at 160 would be extrapolation dressed as a prediction.',
+    conditions: 'Conditions',
+    metal: 'Metal centre',
+    metalNote:
+      'Each metal starts from the median real synthesis made with it, so everything not exposed here — the ligand, the solvents, the volumes — stays chemically plausible instead of being an average of incompatible recipes. The metals carry pseudonyms and the ligand is not shown at all.',
+    reset: 'Reset',
+    outcome: 'Predicted outcome',
+    explain:
+      'A classifier never returns just a label: it returns one probability per class, and the label is simply the largest. When two bars are close, the model is guessing — and those are exactly the syntheses worth running next.',
+    markLabel: 'Why these values are approximate',
+    note: (
+      <>
+        <strong>Deliberately coarse.</strong> Probabilities are rounded to steps of 5 % and the metals are
+        shown under pseudonyms, in shuffled order. The results come from unpublished laboratory work, and
+        the full-resolution grid would let anyone read them back. The trends are the model's own; only the
+        fine detail is withheld.
+      </>
+    ),
+  },
+  es: {
+    axis: {
+      temp_target_c: 'Temperatura objetivo',
+      time_hours: 'Tiempo de reacción',
+      lm_ratio: 'Relación ligando : metal',
+      mod_carboxylic_mmol: 'Modulador carboxílico',
+    },
+    cls: { AMORFO: 'Sólido amorfo', INCIPIENTE: 'Incipiente / mezcla', CRISTALINO: 'Fase cristalina pura' },
+    failed: 'No se ha podido cargar la rejilla de predicciones, así que el simulador no está disponible ahora mismo.',
+    loading: 'Cargando la rejilla de predicciones…',
+    realTitle: 'Son predicciones reales.',
+    realBody1: ' Salen de ',
+    realBody2:
+      ', el Random Forest del registro de modelos, calculado de antemano para cada combinación de abajo. Los controles saltan entre valores precalculados en vez de deslizarse de forma continua, y se detienen en los límites que de verdad se exploraron en el laboratorio: preguntarle al modelo por 200 °C cuando el registro acaba en 160 sería una extrapolación disfrazada de predicción.',
+    conditions: 'Condiciones',
+    metal: 'Centro metálico',
+    metalNote:
+      'Cada metal parte de la síntesis real mediana hecha con él, así que todo lo que aquí no se expone (el ligando, los disolventes, los volúmenes) sigue siendo químicamente plausible y no una media de recetas incompatibles. Los metales llevan seudónimo y el ligando no se muestra.',
+    reset: 'Restablecer',
+    outcome: 'Resultado predicho',
+    explain:
+      'Un clasificador nunca devuelve solo una etiqueta: devuelve una probabilidad por clase, y la etiqueta es simplemente la mayor. Cuando dos barras están cerca, el modelo está dudando, y esas son justo las síntesis que vale la pena hacer a continuación.',
+    markLabel: 'Por qué estos valores son aproximados',
+    note: (
+      <>
+        <strong>Recortado a propósito.</strong> Las probabilidades están redondeadas a pasos del 5 % y los
+        metales aparecen con seudónimo, en orden barajado. Los resultados proceden de trabajo de laboratorio
+        sin publicar, y la rejilla a resolución completa permitiría leerlos tal cual. Las tendencias son las
+        del modelo; solo se reserva el detalle fino.
+      </>
+    ),
+  },
 }
 
-const CLASS_UI = {
-  AMORFO: { tone: 'amorphous', text: 'Amorphous solid' },
-  INCIPIENTE: { tone: 'incipient', text: 'Incipient / mixed' },
-  CRISTALINO: { tone: 'pure', text: 'Pure crystalline phase' },
-}
+const UNIT = { temp_target_c: '°C', time_hours: 'h', lm_ratio: '', mod_carboxylic_mmol: 'mmol' }
+
+const TONE = { AMORFO: 'amorphous', INCIPIENTE: 'incipient', CRISTALINO: 'pure' }
 
 function decode(base64) {
   const bin = atob(base64)
@@ -52,8 +118,8 @@ function lookup(grid, bytes, metalIdx, idx) {
   return raw.map((v) => v / sum)
 }
 
-function StepSlider({ axis, values, index, onChange }) {
-  const l = LABEL[axis]
+function StepSlider({ axis, text, values, index, onChange }) {
+  const l = { text, unit: UNIT[axis] }
   return (
     <label className="block">
       <span className="flex justify-between text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
@@ -82,6 +148,7 @@ function StepSlider({ axis, values, index, onChange }) {
 }
 
 export default function Simulator() {
+  const T = TXT[useLocale()] ?? TXT.en
   const [grid, setGrid] = useState(null)
   const [bytes, setBytes] = useState(null)
   const [failed, setFailed] = useState(false)
@@ -98,8 +165,7 @@ export default function Simulator() {
         if (!alive) return
         setGrid(g)
         setBytes(decode(g.data))
-        const zr = g.metals.indexOf('Zr')
-        setMetal(zr >= 0 ? zr : 0)
+        setMetal(0)
         setIdx(g.axisOrder.slice(1).map((a) => Math.floor(g.axes[a].length / 2)))
       })
       .catch(() => alive && setFailed(true))
@@ -117,7 +183,7 @@ export default function Simulator() {
     return (
       <Card>
         <p style={{ color: 'var(--status-amorphous)' }}>
-          The prediction grid could not be loaded, so the simulator is unavailable right now.
+          {T.failed}
         </p>
       </Card>
     )
@@ -126,7 +192,7 @@ export default function Simulator() {
   if (!grid || !probs) {
     return (
       <Card>
-        <p style={{ color: 'var(--text-muted)' }}>Loading the prediction grid…</p>
+        <p style={{ color: 'var(--text-muted)' }}>{T.loading}</p>
       </Card>
     )
   }
@@ -136,7 +202,7 @@ export default function Simulator() {
   const defaults = AXIS_KEYS.map((a) => Math.floor(grid.axes[a].length / 2))
   const best = probs.indexOf(Math.max(...probs))
   const klass = GRID.classes[best]
-  const ui = CLASS_UI[klass]
+  const ui = { tone: TONE[klass], text: T.cls[klass] }
   const pct = Math.round(probs[best] * 100)
 
   const setAxis = (a, v) => setIdx((s) => s.map((x, i) => (i === a ? v : x)))
@@ -147,20 +213,20 @@ export default function Simulator() {
         className="rounded-[var(--radius-card)] p-4 text-sm"
         style={{ border: '2px solid var(--accent-tertiary)', color: 'var(--text-secondary)' }}
       >
-        <strong style={{ color: 'var(--text-primary)' }}>These are real predictions.</strong> They come from{' '}
-        <code>{GRID.model}</code>, the Random Forest in the model registry, evaluated ahead of time over
-        every combination below. The controls step between precomputed values rather than sliding
-        continuously, and they stop at the limits actually explored in the laboratory — asking the model
-        about 200 °C when the record ends at 160 would be extrapolation dressed as a prediction.
+        <strong style={{ color: 'var(--text-primary)' }}>{T.realTitle}</strong>
+        {T.realBody1}
+        <code>{GRID.model}</code>
+        {T.realBody2}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-[1fr_1fr]">
         <Card>
-          <h3 className="text-base uppercase tracking-wider">Conditions</h3>
+          <h3 className="text-base uppercase tracking-wider">{T.conditions}</h3>
 
           <div className="mt-4">
             <span className="text-xs uppercase tracking-wider" style={{ color: 'var(--text-secondary)' }}>
-              Metal centre
+              {T.metal}
+              <FootnoteMark label={T.markLabel}>{T.note}</FootnoteMark>
             </span>
             <div className="mt-2 flex flex-wrap gap-1.5">
               {GRID.metals.map((m, i) => (
@@ -181,9 +247,7 @@ export default function Simulator() {
               ))}
             </div>
             <p className="mt-2 text-xs" style={{ color: 'var(--text-muted)' }}>
-              Each metal starts from the median real synthesis made with it, so everything not exposed
-              here — the ligand, the solvents, the volumes — stays chemically plausible instead of being
-              an average of incompatible recipes. The ligand is deliberately not shown.
+              {T.metalNote}
             </p>
           </div>
 
@@ -192,6 +256,7 @@ export default function Simulator() {
               <StepSlider
                 key={a}
                 axis={a}
+                text={T.axis[a]}
                 values={GRID.axes[a]}
                 index={idx[i]}
                 onChange={(v) => setAxis(i, v)}
@@ -201,18 +266,20 @@ export default function Simulator() {
 
           <div className="mt-6">
             <Button variant="secondary" onClick={() => setIdx(defaults)}>
-              Reset
+              {T.reset}
             </Button>
           </div>
         </Card>
 
         <Card accent>
-          <h3 className="text-base uppercase tracking-wider">Predicted outcome</h3>
+          <h3 className="text-base uppercase tracking-wider">{T.outcome}</h3>
           <div
             className="mt-6 text-5xl md:text-6xl"
             style={{ fontFamily: 'var(--font-display)', color: `var(--status-${ui.tone})` }}
           >
+            <span style={{ fontSize: '0.55em', opacity: 0.7 }}>≈</span>
             {pct}%
+            <FootnoteMark label={T.markLabel}>{T.note}</FootnoteMark>
           </div>
           <div className="mt-3">
             <Badge tone={ui.tone}>{ui.text}</Badge>
@@ -224,9 +291,9 @@ export default function Simulator() {
             {GRID.classes.map((c, i) => (
               <div key={c}>
                 <div className="flex items-baseline justify-between text-xs">
-                  <span style={{ color: 'var(--text-secondary)' }}>{CLASS_UI[c].text}</span>
-                  <span className="mono" style={{ color: `var(--status-${CLASS_UI[c].tone})` }}>
-                    {(probs[i] * 100).toFixed(1)}%
+                  <span style={{ color: 'var(--text-secondary)' }}>{T.cls[c]}</span>
+                  <span className="mono" style={{ color: `var(--status-${TONE[c]})` }}>
+                    ≈{Math.round(probs[i] * 100)}%
                   </span>
                 </div>
                 <div
@@ -237,7 +304,7 @@ export default function Simulator() {
                     style={{
                       width: `${probs[i] * 100}%`,
                       height: '100%',
-                      background: `var(--status-${CLASS_UI[c].tone})`,
+                      background: `var(--status-${TONE[c]})`,
                     }}
                   />
                 </div>
@@ -246,10 +313,9 @@ export default function Simulator() {
           </div>
 
           <p className="mt-6 text-sm" style={{ color: 'var(--text-secondary)' }}>
-            A classifier never returns just a label: it returns one probability per class, and the label
-            is simply the largest. When two bars are close, the model is guessing — and those are exactly
-            the syntheses worth running next.
+            {T.explain}
           </p>
+          <FootnoteText>{T.note}</FootnoteText>
         </Card>
       </div>
     </div>
