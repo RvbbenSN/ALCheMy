@@ -13117,6 +13117,11 @@ img { max-width: 100%; height: auto; }
   box-shadow: 6px 6px 0 var(--nb-accent);
 }
 .alchemy-banner strong { color: var(--nb-ink); }
+/* La plantilla deja 84 px de margen a cada lado: en un telefono el texto
+   quedaba en una columna de menos de media pantalla. */
+@media (max-width: 767px) {
+  #notebook-container { padding: 12px !important; box-shadow: none !important; }
+}
 </style></head>
 <body><div class="alchemy-banner">
 <strong>Published copy.</strong> Sample identifiers, unpublished ligand names and third-party names
